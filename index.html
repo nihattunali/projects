@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jekyll GitHub Pages Portfolyo Önizlemesi</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Font Awesome İkonları -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        gh: {
+                            bg: '#0d1117',
+                            card: '#161b22',
+                            border: '#30363d',
+                            text: '#c9d1d9',
+                            muted: '#8b949e',
+                            accent: '#58a6ff',
+                            btn: '#21262d',
+                            btnHover: '#30363d'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-gh-bg dark:text-gh-text transition-colors duration-200 min-h-screen flex flex-col">
+
+    <!-- Üst Kontrol Çubuğu (Önizleme ve Jekyll Kaynak Kodları Geçişi) -->
+    <nav class="sticky top-0 z-40 backdrop-blur-md bg-white/80 dark:bg-gh-card/90 border-b border-slate-200 dark:border-gh-border">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 dark:bg-white text-white dark:text-slate-900 flex items-center justify-center font-bold font-mono text-sm">
+                    J
+                </div>
+                <span class="font-semibold text-sm sm:text-base tracking-tight">nihattunali.github.io</span>
+                <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    Jekyll v4.3
+                </span>
+            </div>
+
+            <div class="flex items-center space-x-2 sm:space-x-3">
+                <!-- Görünüm Sekmeleri -->
+                <div class="bg-slate-100 dark:bg-gh-bg p-1 rounded-lg border border-slate-200 dark:border-gh-border flex">
+                    <button id="tab-preview" onclick="switchView('preview')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-btn text-slate-900 dark:text-white shadow-sm">
+                        <i class="fa-solid fa-eye mr-1.5"></i>Canlı Önizleme
+                    </button>
+                    <button id="tab-code" onclick="switchView('code')" class="px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white">
+                        <i class="fa-solid fa-code mr-1.5"></i>Jekyll Kodları
+                    </button>
+                </div>
+
+                <!-- Tema Değiştirici (Koyu / Açık) -->
+                <button id="theme-toggle" onclick="toggleTheme()" aria-label="Temayı Değiştir" class="p-2.5 rounded-lg border border-slate-200 dark:border-gh-border bg-white dark:bg-gh-btn text-slate-600 dark:text-gh-text hover:bg-slate-100 dark:hover:bg-gh-btnHover transition-colors">
+                    <i id="theme-icon" class="fa-solid fa-sun text-amber-400"></i>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Kopyalama Bildirim Kutusu (Toast) -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-4 py-3 rounded-xl shadow-lg flex items-center space-x-2 text-sm font-medium">
+        <i class="fa-solid fa-circle-check text-emerald-400 dark:text-emerald-600"></i>
+        <span id="toast-msg">Panoya kopyalandı!</span>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- BÖLÜM 1: CANLI PORTFOLYO ÖNİZLEMESİ        -->
+    <!-- ========================================== -->
+    <main id="view-preview" class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- Geliştirici Profil Başlığı (Header) -->
+        <header class="bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border rounded-2xl p-6 sm:p-8 mb-8 shadow-sm">
+            <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center gap-5">
+                    <!-- Avatar SVG -->
+                    <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-700 p-0.5 shadow-md flex-shrink-0">
+                        <div class="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center overflow-hidden">
+                            <svg class="w-14 h-14 text-blue-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M17.25 6.75L22.5 12l-5.25 5.25m-10.5 0L1.5 12l5.25-5.25m7.5-3l-4.5 16.5" />
+                            </svg>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h3 class="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight">Ege Üniversitesi Bergama MYO / Bilgisayar Programcılığı</h3>
+                            <span class="px-2.5 py-0.5 text-xs font-mono rounded-full bg-blue-50 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50">
+                                @nihattunali
+                            </span>
+                        </div>
+                        <p class="text-slate-600 dark:text-gh-muted mt-1.5 max-w-2xl text-sm sm:text-base leading-relaxed">
+                            Ön Lisans öğrencilerinin dönem içinde geliştirdikleri projeler.
+                        </p>
+                        
+                        <!-- Konum & Sosyal Bağlantılar -->
+                        <div class="flex flex-wrap items-center gap-4 mt-3 text-xs sm:text-sm text-slate-500 dark:text-gh-muted">
+                            <span class="flex items-center gap-1.5"><i class="fa-solid fa-location-dot"></i> İzmir, Türkiye</span>
+                            <a href="#github" class="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-gh-accent transition-colors">
+                                <i class="fa-brands fa-github"></i> github.com/nihattunali
+                            </a>
+                            <a href="#linkedin" onclick="showToast('LinkedIn profili bağlantısı simüle edildi.')" class="flex items-center gap-1.5 hover:text-blue-600 dark:hover:text-gh-accent transition-colors">
+                                <i class="fa-brands fa-linkedin"></i> LinkedIn
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Özet İstatistik Kartı -->
+                <div class="w-full md:w-auto flex md:flex-col justify-around md:justify-center gap-4 bg-slate-50 dark:bg-gh-bg p-4 rounded-xl border border-slate-200 dark:border-gh-border">
+                    <div class="text-center md:text-right">
+                        <div class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white font-mono">10</div>
+                        <div class="text-xs text-slate-500 dark:text-gh-muted">Seçilmiş Proje</div>
+                    </div>
+                    <div class="w-px md:w-full h-10 md:h-px bg-slate-200 dark:bg-gh-border"></div>
+                    <div class="text-center md:text-right">
+                        <div id="total-stars" class="text-xl sm:text-2xl font-bold text-amber-500 font-mono">1,428</div>
+                        <div class="text-xs text-slate-500 dark:text-gh-muted">Toplam Yıldız</div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Arama ve Kategori Filtreleme Çubuğu -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 mb-6">
+            <!-- Kategori Etiketleri -->
+            <div id="filter-container" class="flex flex-wrap items-center gap-2">
+                <button onclick="filterCategory('Tümü')" data-cat="Tümü" class="filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-900 text-white dark:bg-gh-accent dark:text-slate-950 shadow-sm">
+                    Tümü (10)
+                </button>
+                <button onclick="filterCategory('Python')" data-cat="Python" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-card text-slate-600 dark:text-gh-text border border-slate-200 dark:border-gh-border hover:border-slate-300 dark:hover:border-slate-600">
+                    Python
+                </button>
+                <button onclick="filterCategory('Web')" data-cat="Web" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-card text-slate-600 dark:text-gh-text border border-slate-200 dark:border-gh-border hover:border-slate-300 dark:hover:border-slate-600">
+                    Web
+                </button>
+                <button onclick="filterCategory('Otomasyon')" data-cat="Otomasyon" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-card text-slate-600 dark:text-gh-text border border-slate-200 dark:border-gh-border hover:border-slate-300 dark:hover:border-slate-600">
+                    Otomasyon
+                </button>
+                <button onclick="filterCategory('IoT')" data-cat="IoT" class="filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-card text-slate-600 dark:text-gh-text border border-slate-200 dark:border-gh-border hover:border-slate-300 dark:hover:border-slate-600">
+                    IoT & Donanım
+                </button>
+            </div>
+
+            <!-- Arama Kutusu ve Görünüm Düzeni -->
+            <div class="flex items-center gap-2">
+                <div class="relative flex-grow sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                    <input type="text" id="search-input" oninput="handleSearch()" placeholder="Proje veya teknoloji ara..." class="w-full pl-9 pr-4 py-2 text-sm rounded-xl bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border focus:outline-none focus:ring-2 focus:ring-blue-500 dark:focus:ring-gh-accent text-slate-800 dark:text-white placeholder-slate-400">
+                </div>
+                <button onclick="toggleLayout()" id="layout-btn" title="Izgara / Liste Görünümü" class="p-2.5 rounded-xl bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border text-slate-600 dark:text-gh-text hover:bg-slate-100 dark:hover:bg-gh-btnHover transition-colors">
+                    <i id="layout-icon" class="fa-solid fa-list"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- 10 Proje Listesi / Izgarası -->
+        <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <!-- Projeler JavaScript ile dinamik olarak buraya eklenecek -->
+        </div>
+
+        <!-- Sonuç Bulunamadı Mesajı -->
+        <div id="empty-state" class="hidden text-center py-16 bg-white dark:bg-gh-card rounded-2xl border border-slate-200 dark:border-gh-border">
+            <i class="fa-regular fa-folder-open text-4xl text-slate-400 mb-3"></i>
+            <h3 class="text-lg font-semibold text-slate-900 dark:text-white">Eşleşen proje bulunamadı</h3>
+            <p class="text-sm text-slate-500 dark:text-gh-muted mt-1">Farklı bir anahtar kelime deneyin veya filtreleri sıfırlayın.</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-medium hover:bg-blue-700 transition-colors">
+                Tüm Projeleri Göster
+            </button>
+        </div>
+
+    </main>
+
+    <!-- ========================================== -->
+    <!-- BÖLÜM 2: JEKYLL KAYNAK DOSYALARI           -->
+    <!-- ========================================== -->
+    <section id="view-code" class="hidden flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        <div class="bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200 dark:border-gh-border">
+                <div>
+                    <h2 class="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">GitHub Pages + Jekyll Kurulum Dosyaları</h2>
+                    <p class="text-sm text-slate-600 dark:text-gh-muted mt-1">
+                        Aşağıdaki 3 dosyayı GitHub deponuza ekleyerek bu portfolyoyu Jekyll ile hiçbir derleme aracına ihtiyaç duymadan yayınlayabilirsiniz.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2 text-xs font-mono bg-slate-100 dark:bg-gh-bg px-3 py-2 rounded-xl border border-slate-200 dark:border-gh-border">
+                    <i class="fa-solid fa-folder-tree text-blue-500"></i>
+                    <span>Klasör Yapısı: /_config.yml, /_data/projects.yml, /index.html</span>
+                </div>
+            </div>
+
+            <!-- Dosya Seçim Sekmeleri -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mt-6 mb-4">
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="selectCodeFile('data')" id="btn-file-data" class="code-file-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-medium bg-slate-900 text-white dark:bg-gh-accent dark:text-slate-950">
+                        _data/projects.yml
+                    </button>
+                    <button onclick="selectCodeFile('index')" id="btn-file-index" class="code-file-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-gh-bg text-slate-700 dark:text-gh-text border border-slate-200 dark:border-gh-border">
+                        index.html (Liquid)
+                    </button>
+                    <button onclick="selectCodeFile('config')" id="btn-file-config" class="code-file-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-gh-bg text-slate-700 dark:text-gh-text border border-slate-200 dark:border-gh-border">
+                        _config.yml
+                    </button>
+                </div>
+
+                <button onclick="copyActiveCode()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-medium flex items-center gap-2 transition-colors shadow-sm">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Dosya İçeriğini Kopyala</span>
+                </button>
+            </div>
+
+            <!-- Kod Editörü Alanı -->
+            <div class="relative rounded-xl overflow-hidden border border-slate-200 dark:border-gh-border bg-slate-900 text-slate-100">
+                <div class="flex items-center justify-between px-4 py-2.5 bg-slate-800/90 border-b border-slate-700 text-xs font-mono text-slate-400">
+                    <span id="active-filename">_data/projects.yml</span>
+                    <span>UTF-8 • Jekyll Liquid Uyumlu</span>
+                </div>
+                <pre class="p-4 sm:p-6 overflow-x-auto text-xs sm:text-sm font-mono leading-relaxed max-h-[550px] overflow-y-auto"><code id="code-display"></code></pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alt Bilgi (Footer) -->
+    <footer class="border-t border-slate-200 dark:border-gh-border py-6 mt-12 bg-white dark:bg-gh-card/50">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs sm:text-sm text-slate-500 dark:text-gh-muted">
+            <p>© 2026 Nihat Tunalı • <span class="font-mono">Jekyll</span> & <span class="font-mono">GitHub Pages</span> ile güçlendirilmiştir.</p>
+            <p>Liquid Şablon Motoru ile Otomatik Listeleme</p>
+        </div>
+    </footer>
+
+    <!-- Gizli kopyalama alanı -->
+    <textarea id="clipboard-helper" class="sr-only"></textarea>
+
+    <script>
+        // 10 Örnek Proje Verisi (Jekyll _data/projects.yml yapısıyla birebir aynı)
+        const projectsData = [
+            {
+                id: 1,
+                title: "PyAutoPulse",
+                category: "Python",
+                description: "Sunucu kaynaklarını gerçek zamanlı izleyen, CPU ve bellek eşikleri aşıldığında Telegram üzerinden anlık uyarı gönderen hafif sistem ajanı.",
+                tags: ["Python", "FastAPI", "Docker", "Telegram Bot"],
+                stars: 342,
+                forks: 58,
+                languageColor: "#3572A5",
+                repoUrl: "https://github.com/nihattunali/pyautopulse",
+                demoUrl: "https://pyautopulse-demo.example.com"
+            },
+            {
+                id: 2,
+                title: "JekyllFolio Minimal",
+                category: "Web",
+                description: "Geliştiriciler ve akademisyenler için sıfır bağımlılıklı, koyu mod destekli ve SEO uyumlu minimalist Jekyll portfolyo teması.",
+                tags: ["HTML", "Tailwind CSS", "Liquid", "Jekyll"],
+                stars: 289,
+                forks: 94,
+                languageColor: "#e34c26",
+                repoUrl: "https://github.com/nihattunali/jekyllfolio-minimal",
+                demoUrl: "https://nihattunali.github.io"
+            },
+            {
+                id: 3,
+                title: "AkıllıSera IoT",
+                category: "IoT",
+                description: "ESP32 mikrodenetleyici ve MQTT protokolü kullanarak toprak nemini ölçen, otomatik sulama vanalarını yöneten tarım otomasyon sistemi.",
+                tags: ["C++", "ESP32", "MQTT", "Grafana"],
+                stars: 195,
+                forks: 41,
+                languageColor: "#f34b7d",
+                repoUrl: "https://github.com/nihattunali/akillisera-iot",
+                demoUrl: ""
+            },
+            {
+                id: 4,
+                title: "GitFlow-CLI",
+                category: "Otomasyon",
+                description: "Tek komutla sürüm notları (CHANGELOG) oluşturan, semantik versiyonlama yapan ve GitHub Release paketlerini otomatik yayınlayan terminal aracı.",
+                tags: ["Python", "Click", "Git", "CI/CD"],
+                stars: 164,
+                forks: 23,
+                languageColor: "#3572A5",
+                repoUrl: "https://github.com/nihattunali/gitflow-cli",
+                demoUrl: "https://pypi.org/project/gitflow-cli"
+            },
+            {
+                id: 5,
+                title: "VeriKazıyıcı Pro",
+                category: "Python",
+                description: "E-ticaret sitelerindeki fiyat değişimlerini asenkron olarak takip eden ve CSV/JSON formatında tarihsel fiyat grafikleri sunan veri toplama kütüphanesi.",
+                tags: ["Python", "Playwright", "Pandas", "SQLite"],
+                stars: 128,
+                forks: 37,
+                languageColor: "#3572A5",
+                repoUrl: "https://github.com/nihattunali/verikaziyici-pro",
+                demoUrl: ""
+            },
+            {
+                id: 6,
+                title: "MarkdownNotlar",
+                category: "Web",
+                description: "Tarayıcı tabanlı çalışan, yerel depolama (LocalStorage) destekli, LaTeX matematik formüllerini ve diyagramları anında işleyen not editörü.",
+                tags: ["JavaScript", "Markdown", "KaTeX", "PWA"],
+                stars: 98,
+                forks: 19,
+                languageColor: "#f1e05a",
+                repoUrl: "https://github.com/nihattunali/markdown-notlar",
+                demoUrl: "https://notlar.example.com"
+            },
+            {
+                id: 7,
+                title: "CronBekçisi",
+                category: "Otomasyon",
+                description: "Zamanlanmış görevlerin (cron jobs) sessizce çökmesini önleyen, çalışma sürelerini kayıt altına alan ve hata durumunda e-posta raporu sunan servis.",
+                tags: ["Go", "REST API", "PostgreSQL", "Linux"],
+                stars: 76,
+                forks: 12,
+                languageColor: "#00ADD8",
+                repoUrl: "https://github.com/nihattunali/cronbekcisi",
+                demoUrl: "https://cron.example.com"
+            },
+            {
+                id: 8,
+                title: "EnerjiMetre BLE",
+                category: "IoT",
+                description: "Ev içi akıllı prizlerden Bluetooth Low Energy aracılığıyla anlık watt tüketimini okuyan ve aylık fatura tahmini çıkaran mobil uyumlu arayüz.",
+                tags: ["MicroPython", "BLE", "Chart.js", "IoT"],
+                stars: 54,
+                forks: 9,
+                languageColor: "#3572A5",
+                repoUrl: "https://github.com/nihattunali/enerjimetre-ble",
+                demoUrl: ""
+            },
+            {
+                id: 9,
+                title: "KısaLink API",
+                category: "Web",
+                description: "Yüksek trafikli bağlantılar için Redis önbellekleme kullanan, QR kod üretimi ve tıklama istatistikleri sunan açık kaynaklı URL kısaltıcı.",
+                tags: ["Node.js", "Redis", "Express", "QR Code"],
+                stars: 47,
+                forks: 15,
+                languageColor: "#f1e05a",
+                repoUrl: "https://github.com/nihattunali/kisalink-api",
+                demoUrl: "https://kisa.example.com"
+            },
+            {
+                id: 10,
+                title: "YedekleBot",
+                category: "Otomasyon",
+                description: "PostgreSQL ve MySQL veritabanlarının günlük şifreli yedeklerini alarak S3 uyumlu bulut depolama alanlarına otomatik yükleyen bash/python betiği.",
+                tags: ["Bash", "Python", "AWS S3", "Security"],
+                stars: 35,
+                forks: 8,
+                languageColor: "#89e051",
+                repoUrl: "https://github.com/nihattunali/yedeklebot",
+                demoUrl: ""
+            }
+        ];
+
+        // Jekyll Kaynak Kod Şablonları
+        const jekyllFiles = {
+            data: {
+                filename: "_data/projects.yml",
+                content: `# _data/projects.yml
+# GitHub Pages üzerinde Jekyll tarafından otomatik okunan 10 proje listesi
+
+- title: "PyAutoPulse"
+  category: "Python"
+  description: "Sunucu kaynaklarını gerçek zamanlı izleyen, CPU ve bellek eşikleri aşıldığında Telegram üzerinden anlık uyarı gönderen hafif sistem ajanı."
+  tags: ["Python", "FastAPI", "Docker", "Telegram Bot"]
+  stars: 342
+  forks: 58
+  color: "#3572A5"
+  repo_url: "https://github.com/nihattunali/pyautopulse"
+  demo_url: "https://pyautopulse-demo.example.com"
+
+- title: "JekyllFolio Minimal"
+  category: "Web"
+  description: "Geliştiriciler ve akademisyenler için sıfır bağımlılıklı, koyu mod destekli ve SEO uyumlu minimalist Jekyll portfolyo teması."
+  tags: ["HTML", "Tailwind CSS", "Liquid", "Jekyll"]
+  stars: 289
+  forks: 94
+  color: "#e34c26"
+  repo_url: "https://github.com/nihattunali/jekyllfolio-minimal"
+  demo_url: "https://nihattunali.github.io"
+
+- title: "AkıllıSera IoT"
+  category: "IoT"
+  description: "ESP32 mikrodenetleyici ve MQTT protokolü kullanarak toprak nemini ölçen, otomatik sulama vanalarını yöneten tarım otomasyon sistemi."
+  tags: ["C++", "ESP32", "MQTT", "Grafana"]
+  stars: 195
+  forks: 41
+  color: "#f34b7d"
+  repo_url: "https://github.com/nihattunali/akillisera-iot"
+  demo_url: ""
+
+- title: "GitFlow-CLI"
+  category: "Otomasyon"
+  description: "Tek komutla sürüm notları (CHANGELOG) oluşturan, semantik versiyonlama yapan ve GitHub Release paketlerini otomatik yayınlayan terminal aracı."
+  tags: ["Python", "Click", "Git", "CI/CD"]
+  stars: 164
+  forks: 23
+  color: "#3572A5"
+  repo_url: "https://github.com/nihattunali/gitflow-cli"
+  demo_url: "https://pypi.org/project/gitflow-cli"
+
+- title: "VeriKazıyıcı Pro"
+  category: "Python"
+  description: "E-ticaret sitelerindeki fiyat değişimlerini asenkron olarak takip eden ve CSV/JSON formatında tarihsel fiyat grafikleri sunan veri toplama kütüphanesi."
+  tags: ["Python", "Playwright", "Pandas", "SQLite"]
+  stars: 128
+  forks: 37
+  color: "#3572A5"
+  repo_url: "https://github.com/nihattunali/verikaziyici-pro"
+  demo_url: ""
+
+- title: "MarkdownNotlar"
+  category: "Web"
+  description: "Tarayıcı tabanlı çalışan, yerel depolama (LocalStorage) destekli, LaTeX matematik formüllerini ve diyagramları anında işleyen not editörü."
+  tags: ["JavaScript", "Markdown", "KaTeX", "PWA"]
+  stars: 98
+  forks: 19
+  color: "#f1e05a"
+  repo_url: "https://github.com/nihattunali/markdown-notlar"
+  demo_url: "https://notlar.example.com"
+
+- title: "CronBekçisi"
+  category: "Otomasyon"
+  description: "Zamanlanmış görevlerin (cron jobs) sessizce çökmesini önleyen, çalışma sürelerini kayıt altına alan ve hata durumunda e-posta raporu sunan servis."
+  tags: ["Go", "REST API", "PostgreSQL", "Linux"]
+  stars: 76
+  forks: 12
+  color: "#00ADD8"
+  repo_url: "https://github.com/nihattunali/cronbekcisi"
+  demo_url: "https://cron.example.com"
+
+- title: "EnerjiMetre BLE"
+  category: "IoT"
+  description: "Ev içi akıllı prizlerden Bluetooth Low Energy aracılığıyla anlık watt tüketimini okuyan ve aylık fatura tahmini çıkaran mobil uyumlu arayüz."
+  tags: ["MicroPython", "BLE", "Chart.js", "IoT"]
+  stars: 54
+  forks: 9
+  color: "#3572A5"
+  repo_url: "https://github.com/nihattunali/enerjimetre-ble"
+  demo_url: ""
+
+- title: "KısaLink API"
+  category: "Web"
+  description: "Yüksek trafikli bağlantılar için Redis önbellekleme kullanan, QR kod üretimi ve tıklama istatistikleri sunan açık kaynaklı URL kısaltıcı."
+  tags: ["Node.js", "Redis", "Express", "QR Code"]
+  stars: 47
+  forks: 15
+  color: "#f1e05a"
+  repo_url: "https://github.com/nihattunali/kisalink-api"
+  demo_url: "https://kisa.example.com"
+
+- title: "YedekleBot"
+  category: "Otomasyon"
+  description: "PostgreSQL ve MySQL veritabanlarının günlük şifreli yedeklerini alarak S3 uyumlu bulut depolama alanlarına otomatik yükleyen bash/python betiği."
+  tags: ["Bash", "Python", "AWS S3", "Security"]
+  stars: 35
+  forks: 8
+  color: "#89e051"
+  repo_url: "https://github.com/nihattunali/yedeklebot"
+  demo_url: ""`
+            },
+            index: {
+                filename: "index.html",
+                content: `---
+layout: default
+title: "Projelerim"
+---
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{{ site.title }} | {{ page.title }}</title>
+  <script src="https://cdn.tailwindcss.com"><\/script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-[#0d1117] text-[#c9d1d9] min-h-screen">
+
+  <div class="max-w-5xl mx-auto px-4 py-12">
+    <!-- Profil Başlığı -->
+    <header class="bg-[#161b22] border border-[#30363d] rounded-2xl p-8 mb-8">
+      <h1 class="text-3xl font-bold text-white">{{ site.author.name }}</h1>
+      <p class="text-[#8b949e] mt-2">{{ site.description }}</p>
+      <div class="flex gap-4 mt-4 text-sm text-[#58a6ff]">
+        <a href="https://github.com/{{ site.github_username }}" target="_blank">
+          <i class="fa-brands fa-github"></i> @{{ site.github_username }}
+        </a>
+      </div>
+    </header>
+
+    <!-- Jekyll Liquid Döngüsü ile 10 Projenin Listelenmesi -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+      {% for project in site.data.projects limit:10 %}
+      <article class="bg-[#161b22] border border-[#30363d] hover:border-[#58a6ff] rounded-2xl p-6 flex flex-col justify-between transition-all">
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h2 class="text-lg font-bold text-[#58a6ff]">
+              <a href="{{ project.repo_url }}" target="_blank">{{ project.title }}</a>
+            </h2>
+            <span class="text-xs px-2.5 py-1 rounded-full bg-[#21262d] border border-[#30363d]">
+              {{ project.category }}
+            </span>
+          </div>
+          
+          <p class="text-sm text-[#8b949e] mb-4 leading-relaxed">
+            {{ project.description }}
+          </p>
+        </div>
+
+        <div>
+          <!-- Teknoloji Etiketleri -->
+          <div class="flex flex-wrap gap-1.5 mb-4">
+            {% for tag in project.tags %}
+            <span class="text-xs font-mono px-2 py-0.5 rounded-md bg-[#0d1117] text-[#c9d1d9] border border-[#30363d]">
+              {{ tag }}
+            </span>
+            {% endfor %}
+          </div>
+
+          <!-- Alt Bilgi: Yıldız, Fork ve Bağlantılar -->
+          <div class="flex items-center justify-between pt-3 border-t border-[#30363d] text-xs text-[#8b949e]">
+            <div class="flex items-center gap-4">
+              <span class="flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full" style="background-color: {{ project.color }}"></span>
+                {{ project.category }}
+              </span>
+              <span><i class="fa-regular fa-star text-amber-400"></i> {{ project.stars }}</span>
+              <span><i class="fa-solid fa-code-fork"></i> {{ project.forks }}</span>
+            </div>
+
+            <div class="flex items-center gap-3">
+              {% if project.demo_url != "" %}
+              <a href="{{ project.demo_url }}" target="_blank" class="text-[#58a6ff] hover:underline">
+                Canlı Demo <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i>
+              </a>
+              {% endif %}
+              <a href="{{ project.repo_url }}" target="_blank" class="text-white hover:text-[#58a6ff]">
+                Kaynak Kod
+              </a>
+            </div>
+          </div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+
+</body>
+</html>`
+            },
+            config: {
+                filename: "_config.yml",
+                content: `# _config.yml
+# GitHub Pages Jekyll Yapılandırma Dosyası
+
+title: "Nihat Tunalı | Geliştirici Portfolyosu"
+description: "Açık kaynak geliştirici, otomasyon meraklısı ve full-stack mühendis. Seçilmiş 10 GitHub projem."
+baseurl: "" # Eğer proje sayfası ise "/depo-adi" yazın, kullanıcı sayfası ise boş bırakın
+url: "https://nihattunali.github.io"
+
+github_username: "nihattunali"
+
+author:
+  name: "Nihat Tunalı"
+  location: "İzmir, Türkiye"
+  email: "ahmet@example.com"
+
+# GitHub Pages destekli eklentiler
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+
+# Derleme hariç tutulan dosyalar
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock`
+            }
+        };
+
+        // Durum Değişkenleri
+        let currentCategory = 'Tümü';
+        let searchQuery = '';
+        let isListLayout = false;
+        let activeCodeTab = 'data';
+
+        // Başlangıç Yüklemesi
+        window.onload = function() {
+            renderProjects();
+            selectCodeFile('data');
+        };
+
+        // Projeleri Ekrana Çizme
+        function renderProjects() {
+            const grid = document.getElementById('projects-grid');
+            const emptyState = document.getElementById('empty-state');
+            
+            const filtered = projectsData.filter(project => {
+                const matchesCategory = currentCategory === 'Tümü' || project.category === currentCategory;
+                const q = searchQuery.toLowerCase();
+                const matchesSearch = project.title.toLowerCase().includes(q) ||
+                                      project.description.toLowerCase().includes(q) ||
+                                      project.tags.some(tag => tag.toLowerCase().includes(q));
+                return matchesCategory && matchesSearch;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            grid.innerHTML = filtered.map(p => `
+                <article class="group bg-white dark:bg-gh-card border border-slate-200 dark:border-gh-border hover:border-blue-400 dark:hover:border-gh-accent rounded-2xl p-6 flex flex-col justify-between transition-all duration-200 shadow-sm hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-2.5">
+                            <div class="flex items-center gap-2.5">
+                                <i class="fa-regular fa-folder text-slate-400 dark:text-gh-muted group-hover:text-blue-500 dark:group-hover:text-gh-accent transition-colors"></i>
+                                <h2 class="text-lg font-bold text-slate-900 dark:text-gh-accent group-hover:underline">
+                                    <a href="#repo-${p.id}" onclick="showToast('${p.title} GitHub deposuna yönlendiriliyor...')">${p.title}</a>
+                                </h2>
+                            </div>
+                            <span class="px-2.5 py-0.5 text-xs font-medium rounded-full bg-slate-100 dark:bg-gh-bg text-slate-600 dark:text-gh-muted border border-slate-200 dark:border-gh-border flex-shrink-0">
+                                Public
+                            </span>
+                        </div>
+                        
+                        <p class="text-sm text-slate-600 dark:text-gh-muted leading-relaxed mb-4">
+                            ${p.description}
+                        </p>
+                    </div>
+
+                    <div>
+                        <!-- Teknoloji Etiketleri -->
+                        <div class="flex flex-wrap gap-1.5 mb-4">
+                            ${p.tags.map(tag => `
+                                <span onclick="quickTagSearch('${tag}')" class="cursor-pointer px-2.5 py-0.5 text-xs font-mono rounded-lg bg-blue-50/70 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-100 dark:border-blue-900/50 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors">
+                                    ${tag}
+                                </span>
+                            `).join('')}
+                        </div>
+
+                        <!-- Kart Alt Bilgisi -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 pt-3.5 border-t border-slate-100 dark:border-gh-border text-xs text-slate-500 dark:text-gh-muted">
+                            <div class="flex items-center gap-4">
+                                <span class="flex items-center gap-1.5 font-medium text-slate-700 dark:text-gh-text">
+                                    <span class="w-2.5 h-2.5 rounded-full inline-block" style="background-color: ${p.languageColor}"></span>
+                                    ${p.category}
+                                </span>
+                                <button onclick="starProject(${p.id})" class="flex items-center gap-1 hover:text-amber-500 transition-colors" title="Yıldız Ver">
+                                    <i class="fa-regular fa-star text-amber-500"></i>
+                                    <span class="font-mono">${p.stars}</span>
+                                </button>
+                                <span class="flex items-center gap-1" title="Fork Sayısı">
+                                    <i class="fa-solid fa-code-fork"></i>
+                                    <span class="font-mono">${p.forks}</span>
+                                </span>
+                            </div>
+
+                            <div class="flex items-center gap-3">
+                                ${p.demoUrl ? `
+                                    <a href="#demo-${p.id}" onclick="showToast('${p.title} canlı demosu açılıyor...')" class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 hover:underline font-medium">
+                                        <span>Canlı Demo</span>
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                                    </a>
+                                ` : ''}
+                                <a href="#code-${p.id}" onclick="showToast('${p.title} kaynak kodları açılıyor...')" class="inline-flex items-center gap-1 text-slate-700 dark:text-gh-text hover:text-blue-600 dark:hover:text-gh-accent font-medium">
+                                    <i class="fa-brands fa-github"></i>
+                                    <span>Repo</span>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Kategori Filtreleme
+        function filterCategory(category) {
+            currentCategory = category;
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                if (btn.dataset.cat === category) {
+                    btn.className = "filter-btn active px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-slate-900 text-white dark:bg-gh-accent dark:text-slate-950 shadow-sm";
+                } else {
+                    btn.className = "filter-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-card text-slate-600 dark:text-gh-text border border-slate-200 dark:border-gh-border hover:border-slate-300 dark:hover:border-slate-600";
+                }
+            });
+            renderProjects();
+        }
+
+        // Arama İşlemi
+        function handleSearch() {
+            searchQuery = document.getElementById('search-input').value;
+            renderProjects();
+        }
+
+        // Etikete Tıklayınca Hızlı Arama
+        function quickTagSearch(tag) {
+            const input = document.getElementById('search-input');
+            input.value = tag;
+            searchQuery = tag;
+            renderProjects();
+            showToast(`"${tag}" etiketine göre filtrelendi`);
+        }
+
+        // Filtreleri Sıfırla
+        function resetFilters() {
+            document.getElementById('search-input').value = '';
+            searchQuery = '';
+            filterCategory('Tümü');
+        }
+
+        // Yıldız Artırma Etkileşimi
+        function starProject(id) {
+            const project = projectsData.find(p => p.id === id);
+            if (project && !project.starred) {
+                project.stars += 1;
+                project.starred = true;
+                renderProjects();
+                const total = projectsData.reduce((sum, item) => sum + item.stars, 0);
+                document.getElementById('total-stars').textContent = total.toLocaleString('tr-TR');
+                showToast(`${project.title} projesine yıldız verdiniz!`);
+            } else if (project) {
+                showToast(`${project.title} zaten yıldızlandı.`);
+            }
+        }
+
+        // Izgara / Liste Görünümü Değiştirme
+        function toggleLayout() {
+            isListLayout = !isListLayout;
+            const grid = document.getElementById('projects-grid');
+            const icon = document.getElementById('layout-icon');
+            if (isListLayout) {
+                grid.classList.remove('md:grid-cols-2');
+                grid.classList.add('grid-cols-1');
+                icon.className = 'fa-solid fa-table-cells-large';
+            } else {
+                grid.classList.remove('grid-cols-1');
+                grid.classList.add('md:grid-cols-2');
+                icon.className = 'fa-solid fa-list';
+            }
+        }
+
+        // Önizleme ve Kod Sekmesi Geçişi
+        function switchView(view) {
+            const previewEl = document.getElementById('view-preview');
+            const codeEl = document.getElementById('view-code');
+            const tabPreview = document.getElementById('tab-preview');
+            const tabCode = document.getElementById('tab-code');
+
+            if (view === 'preview') {
+                previewEl.classList.remove('hidden');
+                codeEl.classList.add('hidden');
+                tabPreview.className = "px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-btn text-slate-900 dark:text-white shadow-sm";
+                tabCode.className = "px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white";
+            } else {
+                previewEl.classList.add('hidden');
+                codeEl.classList.remove('hidden');
+                tabCode.className = "px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all bg-white dark:bg-gh-btn text-slate-900 dark:text-white shadow-sm";
+                tabPreview.className = "px-3 py-1.5 rounded-md text-xs sm:text-sm font-medium transition-all text-slate-600 dark:text-gh-muted hover:text-slate-900 dark:hover:text-white";
+            }
+        }
+
+        // Jekyll Kaynak Dosyası Seçimi
+        function selectCodeFile(fileKey) {
+            activeCodeTab = fileKey;
+            const fileObj = jekyllFiles[fileKey];
+            document.getElementById('active-filename').textContent = fileObj.filename;
+            document.getElementById('code-display').textContent = fileObj.content;
+
+            ['data', 'index', 'config'].forEach(key => {
+                const btn = document.getElementById(`btn-file-${key}`);
+                if (key === fileKey) {
+                    btn.className = "code-file-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-medium bg-slate-900 text-white dark:bg-gh-accent dark:text-slate-950";
+                } else {
+                    btn.className = "code-file-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-mono font-medium bg-slate-100 dark:bg-gh-bg text-slate-700 dark:text-gh-text border border-slate-200 dark:border-gh-border";
+                }
+            });
+        }
+
+        // Kodu Panoya Kopyalama
+        function copyActiveCode() {
+            const content = jekyllFiles[activeCodeTab].content;
+            const helper = document.getElementById('clipboard-helper');
+            helper.value = content;
+            helper.select();
+            document.execCommand('copy');
+            showToast(`${jekyllFiles[activeCodeTab].filename} panoya kopyalandı!`);
+        }
+
+        // Koyu / Açık Tema Değiştirici
+        function toggleTheme() {
+            const html = document.documentElement;
+            const icon = document.getElementById('theme-icon');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.className = 'fa-solid fa-moon text-slate-700';
+            } else {
+                html.classList.add('dark');
+                icon.className = 'fa-solid fa-sun text-amber-400';
+            }
+        }
+
+        // Bildirim Mesajı (Toast)
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = message;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2600);
+        }
+    </script>
+</body>
+</html>
